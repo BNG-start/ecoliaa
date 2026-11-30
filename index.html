@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e4d3a">
+<title>Écolia — Gestion scolaire</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, mais chaleureux : un logiciel que la direction montre fièrement
+   IDEA le tableau noir et le crayon jaune : vert ardoise profond, jaune mine, papier blanc
+   PICTURE le tableau de bord vivant (encaissements, présences, alertes) dès l'ouverture
+   COLOUR fond vert-gris très pâle, barre latérale vert ardoise, jaune crayon, corail pour les alertes
+   TYPE Plus Jakarta Sans 800 pour les titres + 400/600 pour le texte
+   LAYOUT barre latérale + contenu sur ordinateur ; en-tête avec menu défilant sur téléphone */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2ee,#0a1411);--card:light-dark(#ffffff,#122019);--ink:light-dark(#10231c,#e6eee8);--mute:light-dark(#5b6f66,#94a89e);
+--line:light-dark(#dfe6e1,#22352c);--soft:light-dark(#f4f7f4,#0f1b16);
+--brand:#0e4d3a;--brand2:#0a3a2c;--accent:#f2b705;--accent-ink:#3a2a00;--coral:#e0533b;--ok:#1f9d6b;--warn:#d98a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100%}
+aside{background:var(--brand);color:#e9f3ee;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 14px;gap:18px;overflow-y:auto}
+.school{display:flex;align-items:center;gap:12px;padding:4px 8px;cursor:pointer;border-radius:12px;background:none;border:0;text-align:left;color:inherit}
+.school:hover{background:rgba(255,255,255,.07)}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:17px;letter-spacing:-.02em;flex:none}
+.school b{display:block;font-size:15px;line-height:1.2}
+.school small{color:#a9cbbd;font-size:12.5px}
+nav{display:flex;flex-direction:column;gap:2px}
+nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#cfe3da;text-decoration:none;font-weight:500}
+nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+nav a.on{background:#fff;color:var(--brand);font-weight:700}
+nav a.on svg{color:var(--brand)}
+.side-foot{margin-top:auto;background:var(--brand2);border-radius:14px;padding:14px;font-size:13px;color:#bcd8cc}
+.side-foot b{color:#fff;display:block;font-size:14px;margin-bottom:2px}
+main{padding:22px max(3vw,16px) 48px;display:flex;flex-direction:column;gap:20px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 14px;height:44px;color:var(--mute)}
+.search input{border:0;background:none;outline:0;flex:1;font-size:16px;color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.demo{background:color-mix(in srgb,var(--accent) 22%,transparent);color:light-dark(#6b4d00,#f6cf55)}
+.me{display:flex;align-items:center;gap:10px;font-size:14px}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;position:relative;color:var(--ink)}
+.iconbtn .dot{position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:var(--coral);border:2px solid var(--card)}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.08;letter-spacing:-.025em;margin:0;font-weight:800}
+h2{font-size:17px;margin:0;letter-spacing:-.01em;font-weight:700}
+.sub{color:var(--mute);margin:6px 0 0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:11px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--brand)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.pri:hover{background:var(--brand2)}
+.btn.yel{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn svg.i{width:18px;height:18px}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.card-h small{color:var(--mute)}
+.kpi{display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.kpi .lab{color:var(--mute);font-weight:500;display:flex;align-items:center;gap:8px}
+.kpi .lab span{width:30px;height:30px;border-radius:9px;display:grid;place-items:center}
+.kpi .lab svg.i{width:17px;height:17px}
+.kpi .val{font-size:clamp(26px,2.6vw,32px);font-weight:800;letter-spacing:-.03em;line-height:1.1;white-space:nowrap}
+.kpi .val small{font-size:15px;color:var(--mute);font-weight:600;letter-spacing:0}
+.kpi .meta{font-size:13px;color:var(--mute)}
+.up{color:var(--ok);font-weight:700}
+.bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--brand)}
+.two{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fig{position:relative;min-height:280px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:12.5px "Plus Jakarta Sans",sans-serif;fill:var(--mute)}
+.agenda{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.agenda li{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center}
+.date{background:var(--soft);border-radius:12px;text-align:center;padding:6px 0;line-height:1.1}
+.date b{display:block;font-size:19px}
+.date small{font-size:11.5px;color:var(--mute);text-transform:lowercase}
+.agenda p{margin:0;font-weight:600}
+.agenda span{color:var(--mute);font-size:13px}
+.rows{display:flex;flex-direction:column;gap:12px}
+.row{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;font-size:14px}
+.row b{white-space:nowrap}
+.list{display:flex;flex-direction:column}
+.item{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0;padding-top:0}
+.item .t{flex:1}
+.item .t p{margin:0;font-weight:600;font-size:14px}
+.item .t span{font-size:12.5px;color:var(--mute)}
+.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.warn{background:color-mix(in srgb,var(--warn) 17%,transparent);color:light-dark(#9a5f00,#f2b13c)}
+.bad{background:color-mix(in srgb,var(--coral) 15%,transparent);color:var(--coral)}
+.neu{background:var(--soft);color:var(--mute)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--soft)}
+.who{display:flex;align-items:center;gap:10px}
+.who b{display:block;font-weight:600}
+.who small{color:var(--mute);font-size:12.5px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:13.5px}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+select,input[type=text],input[type=tel],input[type=date],input[type=number],textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 12px;font-size:16px;width:100%}
+textarea{height:auto;padding:12px;resize:vertical;min-height:120px}
+select:focus,input:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--brand) 50%,transparent);border-color:var(--brand)}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:13.5px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form .full{grid-column:1/-1}
+.teachers{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.tcard{display:flex;flex-direction:column;gap:12px}
+.tcard .top2{display:flex;gap:12px;align-items:center}
+.tcard p{margin:0;color:var(--mute);font-size:13.5px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tt{display:grid;grid-template-columns:88px repeat(5,minmax(110px,1fr));gap:6px;min-width:680px}
+.tt .h{font-weight:700;font-size:13px;color:var(--mute);padding:6px 4px}
+.tt .slot{font-size:12.5px;color:var(--mute);padding:10px 4px;font-variant-numeric:tabular-nums}
+.cell{border-radius:10px;padding:9px 10px;font-size:13px;font-weight:600;line-height:1.25}
+.cell small{display:block;font-weight:500;opacity:.8;font-size:11.5px;margin-top:2px}
+.pause{grid-column:2/-1;background:var(--soft);border-radius:10px;text-align:center;font-size:12.5px;color:var(--mute);padding:6px}
+.roll{display:flex;flex-direction:column}
+.rl{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.rl .who{flex:1 1 200px}
+.seg{display:inline-flex;background:var(--soft);border-radius:11px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:0 12px;height:36px;border-radius:9px;cursor:pointer;font-weight:600;font-size:13px;color:var(--mute)}
+.seg button.p.on{background:var(--ok);color:#fff}
+.seg button.a.on{background:var(--coral);color:#fff}
+.seg button.r.on{background:var(--warn);color:#fff}
+.sticky{position:sticky;top:0;z-index:3;background:var(--bg);padding-block:8px}
+.counts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.modal{position:fixed;inset:0;background:rgba(6,20,15,.55);display:grid;place-items:center;padding:16px;z-index:50;backdrop-filter:blur(3px)}
+.sheet{background:var(--card);border-radius:20px;width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.sheet.wide{width:min(820px,100%)}
+.sheet-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.x{border:0;background:var(--soft);width:40px;height:40px;border-radius:10px;cursor:pointer;display:grid;place-items:center;color:var(--ink);flex:none}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--brand);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+.bulletin{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.bh{background:var(--brand);color:#fff;padding:18px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bh h3{margin:0;font-size:19px;letter-spacing:-.01em}
+.bh p{margin:0;color:#bcd8cc;font-size:13px}
+.binfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:16px 20px;background:var(--soft);font-size:13.5px}
+.binfo span{color:var(--mute);display:block;font-size:12px}
+.bfoot{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;padding:16px 20px;border-top:1px solid var(--line);align-items:center}
+.big{font-size:30px;font-weight:800;letter-spacing:-.03em}
+.welcome .sheet{padding:0;overflow:hidden;width:min(560px,100%)}
+.wtop{background:var(--brand);color:#fff;padding:30px 28px 26px;position:relative;overflow:hidden}
+.wtop h2{font-size:28px;line-height:1.1;letter-spacing:-.025em;font-weight:800;max-width:15em}
+.wtop p{color:#c3dcd1;margin:10px 0 0;max-width:30em}
+.wtop svg.board{position:absolute;right:-20px;top:-10px;width:170px;opacity:.9}
+.wbody{padding:24px 28px 28px;display:flex;flex-direction:column;gap:16px}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.mods div{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;background:var(--soft);border-radius:10px;padding:9px 10px}
+.mods svg.i{color:var(--brand);width:18px;height:18px}
+.swatches{display:flex;gap:10px}
+.sw{width:40px;height:40px;border-radius:12px;border:3px solid transparent;cursor:pointer}
+.sw.on{border-color:var(--ink)}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+.note{font-size:12.5px;color:var(--mute)}
+.mtop,.tabbar,.mobnote,.ttm{display:none}
+.ttm{flex-direction:column;gap:12px}
+.tline{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:center}
+.tline .slot{padding:0;line-height:1.3}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.menu-grid a{display:flex;align-items:center;gap:10px;padding:16px 14px;border-radius:14px;background:var(--soft);text-decoration:none;color:var(--ink);font-weight:600}
+.menu-grid svg.i{color:var(--brand)}
+@media(max-width:1100px){.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.three>:last-child{grid-column:1/-1}}
+@media(max-width:860px){
+.app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+aside{display:none}
+.mtop{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) max(4vw,16px,env(safe-area-inset-right,0px)) 10px max(4vw,16px,env(safe-area-inset-left,0px))}
+.mtop .school{flex:1;padding:0}
+.mtop .school:hover{background:none}
+.mtop .logo{width:38px;height:38px;font-size:15px}
+.mtop .iconbtn{background:rgba(255,255,255,.12);border:0;color:#fff;width:42px;height:42px}
+.mtop .iconbtn .dot{border-color:var(--brand)}
+.tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:4px max(6px,env(safe-area-inset-left,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-right,0px));box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+.tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:600;color:var(--mute);text-decoration:none;background:none;border:0;padding:6px 0;min-height:56px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tabbar span{display:grid;place-items:center;width:56px;height:30px;border-radius:99px}
+.tabbar .on{color:var(--brand)}
+.tabbar .on span{background:color-mix(in srgb,var(--brand) 15%,transparent)}
+main{padding:16px max(4vw,16px,env(safe-area-inset-left,0px)) calc(100px + env(safe-area-inset-bottom,0px));gap:16px}
+.top .iconbtn,.top .me,.top .demo{display:none}
+.mobnote{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--accent) 16%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.45}
+.mobnote svg.i{color:light-dark(#8a6400,#f2b705);margin-top:1px}
+.mobnote b{display:block}
+.two,.three{grid-template-columns:1fr}
+.three>:last-child{grid-column:auto}
+.sticky{top:calc(62px + env(safe-area-inset-top,0px))}
+.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.modal{place-items:end center;padding:0}
+.sheet,.sheet.wide{width:100%;border-radius:22px 22px 0 0;max-height:92vh;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.modal.welcome{place-items:center;padding:16px}
+.modal.welcome .sheet{border-radius:20px;padding-bottom:0}}
+@media(max-width:600px){
+.form{grid-template-columns:1fr}
+h1{font-size:27px}
+.head{gap:12px}
+.head .sub{font-size:14px}
+.card{padding:16px;border-radius:16px}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{padding:14px;gap:4px}
+.kpi .lab{font-size:12.5px;gap:6px;line-height:1.2}
+.kpi .lab span{width:24px;height:24px;border-radius:7px}
+.kpi .lab svg.i{width:14px;height:14px}
+.kpi .val{font-size:23px}
+.kpi .val small{font-size:12.5px}
+.kpi .meta{font-size:12px}
+.quick{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+.quick .btn{flex-direction:column;height:auto;padding:12px 4px;gap:6px;white-space:normal;text-align:center;font-size:12.5px;justify-content:center;line-height:1.2}
+.head>.btn{width:100%;justify-content:center;height:48px}
+.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%;margin-inline:-2px;padding:2px}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:none;height:38px}
+.card-h{margin-bottom:10px}
+.hm,.subj{display:none!important}
+.tt{display:none}
+.ttm{display:flex}
+.rl .seg{width:100%}
+.rl .seg button{flex:1;height:40px}
+.counts .btns{width:100%}
+.counts .btns .btn{flex:1;justify-content:center}
+.row{grid-template-columns:44px 1fr auto}
+.fig{min-height:230px}
+th,td{padding:8px 6px}
+.stack thead{display:none}
+.stack tr{display:grid;gap:6px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:0}
+.stack td::before{content:attr(data-l);color:var(--mute);font-size:12.5px;font-weight:600}
+.stack td:first-child::before{display:none}
+.sheet{padding:18px}
+.bh{padding:14px 16px}
+.binfo,.bfoot{padding:14px 16px}
+.big{font-size:24px}}
+@media(prefers-reduced-motion:no-preference){.card,.toast{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}.toast{animation-name:tin}@keyframes tin{from{opacity:0;transform:translate(-50%,8px)}}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside>
+    <button class="school" data-go="parametres" title="Personnaliser l'école">
+      <div class="logo" id="logo">VÉ</div>
+      <div><b id="sname">Votre École</b><small id="syear">Année 2026-2027</small></div>
+    </button>
+    <nav id="nav"></nav>
+    <div class="side-foot"><b>Écolia</b>Prototype de démonstration, utilisable aussi sur téléphone. Toutes les données affichées sont fictives.</div>
+  </aside>
+  <header class="mtop">
+    <button class="school" data-go="parametres" title="Personnaliser l'école">
+      <div class="logo" id="logo2">VÉ</div>
+      <div><b id="sname2">Votre École</b><small id="syear2">Année 2026-2027</small></div>
+    </button>
+    <button class="iconbtn" data-go="messages" aria-label="Notifications"><svg class="i" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/></svg><span class="dot"></span></button>
+  </header>
+  <main id="main"></main>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="Navigation principale"></nav>
+<div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC={
+accueil:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+eleves:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>',
+enseignants:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M15 4h7v7h-4"/>',
+emploi:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+notes:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+presences:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12.5l3 3 5-6"/>',
+finances:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 9v.01M18 15v.01"/>',
+messages:'<path d="M4 5h16v11H9l-5 4z"/>',
+parametres:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',plus:'<path d="M12 5v14M5 12h14"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',
+bell:'<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>',send:'<path d="M3 11l18-8-8 18-2-8z"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.01"/>'};
+const ic=k=>`<svg class="i" viewBox="0 0 24 24">${IC[k]}</svg>`;
+const NAV=[['accueil','Tableau de bord'],['eleves','Élèves'],['enseignants','Enseignants'],['emploi','Emploi du temps'],['notes','Notes & bulletins'],['presences','Présences'],['finances','Finances'],['messages','Communication'],['parametres','Paramètres']];
+
+/* ---------- Données de démonstration (fictives) ---------- */
+let seed=20262027;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;const pick=a=>a[Math.floor(rnd()*a.length)];
+const FF=['Aminata','Fatoumata','Awa','Mariam','Kadiatou','Salimata','Aïcha','Rokia','Hawa','Oumou','Djénéba','Assitan','Nana','Fanta','Sira','Bintou'];
+const FM=['Moussa','Ibrahim','Oumar','Seydou','Bakary','Adama','Mamadou','Souleymane','Youssouf','Abdoulaye','Cheick','Lassana','Boubacar','Drissa','Sékou','Issa'];
+const LN=['Traoré','Coulibaly','Diarra','Keïta','Sangaré','Diallo','Touré','Konaté','Cissé','Sidibé','Dembélé','Camara','Kanté','Sissoko','Maïga','Doumbia','Samaké','Koné'];
+const SUBJ=[{n:'Français',c:3,col:'#0e4d3a'},{n:'Mathématiques',c:3,col:'#2b5fd9'},{n:'Sciences',c:2,col:'#1f9d6b'},{n:'Histoire-Géo',c:2,col:'#b4562a'},{n:'Anglais',c:1,col:'#8a3ea8'},{n:'Éduc. civique',c:1,col:'#c58b00'},{n:'EPS',c:1,col:'#d0453a'}];
+const TEACH=[['Mme','Awa','Diallo','CP'],['M.','Lassana','Keïta','CE1'],['Mme','Rokia','Sangaré','CE2'],['M.','Oumar','Traoré','CM1'],['Mme','Mariam','Coulibaly','CM2'],['M.','Issa','Maïga','6e'],['Mme','Hawa','Touré','Anglais'],['M.','Drissa','Konaté','EPS'],['Mme','Fanta','Cissé','Sciences']];
+const CLASSES=[{id:'CP',fee:90000,n:34},{id:'CE1',fee:95000,n:32},{id:'CE2',fee:100000,n:33},{id:'CM1',fee:110000,n:31},{id:'CM2',fee:120000,n:35},{id:'6e',fee:150000,n:29}];
+const phone=()=>`${pick(['76','77','66','79','65'])} ${String(10+Math.floor(rnd()*89))} ${String(10+Math.floor(rnd()*89))} ${String(10+Math.floor(rnd()*89))}`;
+const AVC=['#fde7b0','#cfe9dc','#dbe4ff','#ffd9cf','#ecd9f5','#d6efe9'];
+let ST=[],k=0;
+CLASSES.forEach((c,ci)=>{for(let i=0;i<c.n;i++){const f=rnd()<.5;const a=7.5+rnd()*9.5;const g=SUBJ.map(()=>Math.max(3,Math.min(19.5,Math.round((a+(rnd()-.5)*6)*2)/2)));const r=rnd();const paid=r<.55?c.fee:r<.85?Math.round(c.fee*(.3+rnd()*.5)/5000)*5000:0;k++;
+ST.push({id:k,mat:`EL-26-${String(k).padStart(4,'0')}`,first:pick(f?FF:FM),last:pick(LN),sex:f?'F':'M',cls:c.id,born:`${String(1+Math.floor(rnd()*28)).padStart(2,'0')}/${String(1+Math.floor(rnd()*12)).padStart(2,'0')}/${2020-ci-Math.floor(rnd()*2)}`,parent:`${pick(['M.','Mme'])} ${pick(LN)}`,tel:phone(),g,pres:Math.round(78+rnd()*22),paid,fee:c.fee,col:AVC[k%6],today:'p'})}});
+ST.forEach(s=>{const r=rnd();s.today=r<(1-s.pres/100)*.9?'a':r<(1-s.pres/100)*1.1?'r':'p'});
+const MODES=['Espèces','Mobile Money','Virement','Chèque'];
+let PAY=ST.filter(s=>s.paid>0).slice().sort(()=>rnd()-.5).slice(0,12).map((s,i)=>({n:153-i,sid:s.id,amt:Math.min(s.paid,pick([25000,30000,45000,50000,60000])),mode:pick(MODES),date:`${30-Math.floor(i*2.2)} nov.`}));
+let MSG=[{to:'Tous les parents',ch:'SMS',txt:'Rappel : la composition du 1er trimestre débute le lundi 14 décembre. Merci de veiller à la ponctualité des enfants.',when:'27 nov., 16:40'},{to:'Parents du CM2',ch:'Application',txt:'Réunion parents-enseignants le jeudi 3 décembre à 17h dans la salle du CM2.',when:'25 nov., 10:05'}];
+const S={name:'Votre École',slogan:'Apprendre, grandir, réussir',year:'2026-2027',cur:'FCFA',accent:'#0e4d3a',added:[],pays:[],msgs:[],seen:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem('ecolia')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('ecolia',JSON.stringify(S))}catch(e){}};
+S.added.forEach(s=>ST.push(s));
+S.pays.forEach(p=>{const s=ST.find(x=>x.id===p.sid);if(s)s.paid=Math.min(s.fee,s.paid+p.amt);PAY.unshift(p)});
+MSG=S.msgs.concat(MSG);
+
+/* ---------- Outils ---------- */
+const money=n=>Math.round(n).toLocaleString('fr-FR').replace(/[  ]/g,' ')+' '+S.cur;
+const mny=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' M':Math.round(n/1000)+' k';
+const avg=s=>s.g.reduce((t,v,i)=>t+v*SUBJ[i].c,0)/SUBJ.reduce((t,x)=>t+x.c,0);
+const f1=n=>n.toFixed(2).replace('.',',');
+const status=s=>s.paid>=s.fee?['Soldé','ok']:s.paid>0?['Partiel','warn']:['Impayé','bad'];
+const avatar=(s,size=36)=>`<div class="av" style="width:${size}px;height:${size}px;background:${s.col};color:#2a2a2a">${esc(s.first[0]+s.last[0])}</div>`;
+const initials=n=>n.split(/[\s'-]+/).filter(w=>w&&!/^(de|du|des|la|le|les|l|d|et)$/i.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'É';
+const appr=m=>m>=16?'Excellent travail':m>=14?'Très bien':m>=12?'Bien':m>=10?'Assez bien':m>=8?'Doit fournir plus d’efforts':'Insuffisant';
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)};
+const today=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+let ui={q:'',cls:'Toutes',ecls:'CM2',ncls:'CM2',pcls:'CM1',more:false,day:Math.min(4,Math.max(0,new Date().getDay()-1))};
+const TABS=[['accueil','Accueil'],['eleves','Élèves'],['presences','Appel'],['finances','Finances']];
+const openM=(html,wide)=>{$('#sheet').className='sheet'+(wide?' wide':'');$('#sheet').innerHTML=html;$('#modal').hidden=false};
+const closeM=()=>{$('#modal').hidden=true;$('#modal').classList.remove('welcome')};
+
+function brand(){['','2'].forEach(n=>{$('#sname'+n).textContent=S.name;$('#syear'+n).textContent='Année '+S.year;$('#logo'+n).textContent=initials(S.name)});document.documentElement.style.setProperty('--brand',S.accent);document.documentElement.style.setProperty('--brand2',`color-mix(in srgb,${S.accent} 78%,#000)`);document.title=S.name+' — Écolia'}
+
+/* ---------- Vues ---------- */
+const V={};
+V.accueil=()=>{const n=ST.length,pres=ST.filter(s=>s.today!=='a').length,due=ST.reduce((t,s)=>t+s.fee,0),paid=ST.reduce((t,s)=>t+s.paid,0),mg=ST.reduce((t,s)=>t+avg(s),0)/n;
+const alerts=ST.filter(s=>s.pres<84||(s.paid===0)).sort((a,b)=>a.pres-b.pres).slice(0,4);
+return `<div class="head"><div><h1>Bonjour, Madame la Directrice</h1><p class="sub">Voici l’essentiel de <b>${esc(S.name)}</b> pour ce ${today}.</p></div>
+<div class="btns quick"><button class="btn pri" data-act="addst">${ic('plus')}Inscrire un élève</button><button class="btn" data-go="presences">${ic('presences')}Faire l’appel</button><button class="btn yel" data-act="pay">${ic('finances')}Encaisser</button></div></div>
+<div class="mobnote"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><div><b>Vous consultez la version téléphone</b>Sur ordinateur, Écolia s’affiche en plein écran avec un menu latéral, les tableaux complets des notes et l’emploi du temps de toute la semaine.</div></div>
+<div class="grid kpis">
+${kpi('eleves','#cfe9dc','Élèves inscrits',n,'',`<span class="up">+${12+S.added.length}</span> depuis la rentrée · ${ST.filter(s=>s.sex==='F').length} filles`)}
+${kpi('presences','#dbe4ff','Présents aujourd’hui',pres,`/ ${n}`,`<div class="bar"><i style="width:${pres/n*100}%"></i></div>${Math.round(pres/n*100)} % de présence`)}
+${kpi('finances','#fde7b0','Frais encaissés',mny(paid),S.cur,`<div class="bar"><i style="width:${paid/due*100}%;background:var(--accent)"></i></div>${Math.round(paid/due*100)} % sur ${mny(due)} attendus`)}
+${kpi('notes','#ffd9cf','Moyenne générale',f1(mg),'/ 20',`${ST.filter(s=>avg(s)>=10).length} élèves au-dessus de 10`)}
+</div>
+<div class="grid two"><div class="card"><div class="card-h"><div><h2>Encaissements de l’année</h2><small>Cumul réel jusqu’à novembre, projection jusqu’en juin</small></div><span class="pill demo">Objectif ${mny(due)} ${S.cur}</span></div><div class="fig" id="finfig"></div></div>
+<div class="card"><div class="card-h"><h2>Agenda</h2><small>À venir</small></div><ul class="agenda">
+${[['1','déc.','Conseil des maîtres','Mardi · 15h00 · Salle des professeurs'],['3','déc.','Réunion parents du CM2','Jeudi · 17h00 · Salle du CM2'],['14','déc.','Compositions du 1er trimestre','Du lundi 14 au vendredi 18'],['19','déc.','Début des congés de fin d’année','Reprise le lundi 4 janvier']].map(a=>`<li><div class="date"><b>${a[0]}</b><small>${a[1]}</small></div><div><p>${a[2]}</p><span>${a[3]}</span></div></li>`).join('')}
+</ul></div></div>
+<div class="grid three">
+<div class="card"><div class="card-h"><h2>Présence par classe</h2><small>Aujourd’hui</small></div><div class="rows">${CLASSES.map(c=>{const l=ST.filter(s=>s.cls===c.id),p=l.filter(s=>s.today!=='a').length,r=p/l.length*100;return `<div class="row"><b>${c.id}</b><div class="bar"><i style="width:${r}%;${r<92?'background:var(--warn)':''}"></i></div><span class="num">${p}/${l.length}</span></div>`}).join('')}</div></div>
+<div class="card"><div class="card-h"><h2>À suivre</h2><span class="pill bad">${alerts.length} alertes</span></div><div class="list">${alerts.map(s=>`<div class="item" data-st="${s.id}" style="cursor:pointer">${avatar(s)}<div class="t"><p>${esc(s.first+' '+s.last)} · ${s.cls}</p><span>${s.pres<84?`Assiduité faible (${s.pres} %)`:''}${s.pres<84&&s.paid===0?' · ':''}${s.paid===0?'Aucun frais versé':''}</span></div></div>`).join('')}</div></div>
+<div class="card"><div class="card-h"><h2>Derniers paiements</h2><a href="#finances" class="note">Tout voir</a></div><div class="list">${PAY.slice(0,4).map(payItem).join('')}</div></div>
+</div><p class="note">Prototype Écolia · données fictives à titre de démonstration.</p>`};
+const kpi=(i,bg,l,v,u,m)=>`<div class="card kpi"><div class="lab"><span style="background:${bg};color:#1d3a2f">${ic(i)}</span>${l}</div><div class="val">${v} <small>${u}</small></div><div class="meta">${m}</div></div>`;
+const payItem=p=>{const s=ST.find(x=>x.id===p.sid);return `<div class="item">${avatar(s)}<div class="t"><p>${esc(s.first+' '+s.last)}</p><span>${p.date} · ${p.mode} · Reçu n° ${p.n}</span></div><b class="num">${money(p.amt)}</b></div>`};
+
+V.eleves=()=>{const q=ui.q.toLowerCase();let l=ST.filter(s=>(ui.cls==='Toutes'||s.cls===ui.cls)&&(!q||(s.first+' '+s.last+' '+s.mat+' '+s.parent).toLowerCase().includes(q)));const total=l.length;if(!ui.more)l=l.slice(0,25);
+return `<div class="head"><div><h1>Élèves</h1><p class="sub">${ST.length} élèves inscrits pour l’année ${esc(S.year)}</p></div><button class="btn pri" data-act="addst">${ic('plus')}Inscrire un élève</button></div>
+<div class="card"><div class="card-h"><div class="filters">${['Toutes',...CLASSES.map(c=>c.id)].map(c=>`<button class="chip ${ui.cls===c?'on':''}" data-cls="${c}">${c==='Toutes'?'Toutes les classes':c}</button>`).join('')}</div><small>${total} résultat${total>1?'s':''}${ui.q?` pour « ${esc(ui.q)} »`:''}</small></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Élève</th><th>Classe</th><th>Parent / contact</th><th>Moyenne</th><th>Assiduité</th><th>Frais</th></tr></thead><tbody>
+${l.map(s=>{const st=status(s),m=avg(s);return `<tr data-st="${s.id}"><td><div class="who">${avatar(s)}<div><b>${esc(s.first+' '+s.last)}</b><small>${s.mat}</small></div></div></td><td data-l="Classe">${s.cls}</td><td data-l="Parent" class="hm"><span>${esc(s.parent)}<br><small class="note num">${s.tel}</small></span></td><td data-l="Moyenne" class="num" style="font-weight:700;color:${m<10?'var(--coral)':'inherit'}">${f1(m)}</td><td data-l="Assiduité" class="num hm">${s.pres} %</td><td data-l="Frais"><span class="pill ${st[1]}">${st[0]}</span></td></tr>`}).join('')||`<tr><td colspan="6"><div class="empty">Aucun élève ne correspond à cette recherche.</div></td></tr>`}
+</tbody></table></div>${total>25&&!ui.more?`<div style="text-align:center;margin-top:14px"><button class="btn" data-act="more">Afficher les ${total-25} autres élèves</button></div>`:''}</div>`};
+
+V.enseignants=()=>`<div class="head"><div><h1>Enseignants</h1><p class="sub">${TEACH.length} membres de l’équipe pédagogique</p></div><button class="btn pri" data-act="demo">${ic('plus')}Ajouter un enseignant</button></div>
+<div class="grid teachers">${TEACH.map((t,i)=>{const isC=CLASSES.some(c=>c.id===t[3]);const n=isC?ST.filter(s=>s.cls===t[3]).length:ST.length;return `<div class="card tcard"><div class="top2"><div class="av" style="width:48px;height:48px;background:${AVC[i%6]};color:#2a2a2a">${t[1][0]}${t[2][0]}</div><div><b>${t[0]} ${t[1]} ${t[2]}</b><p>${isC?'Titulaire de la classe de '+t[3]:'Professeur de '+t[3]}</p></div></div>
+<div class="tags"><span class="pill neu">${isC?n+' élèves':'Toutes les classes'}</span><span class="pill ${i===6?'warn':'ok'}">${i===6?'En formation jeudi':'Présent aujourd’hui'}</span></div><p class="num">Tél. ${['76 21 44 08','77 35 12 90','66 48 03 27','79 14 66 52','65 30 21 74','76 88 41 19','77 02 59 33','66 71 25 40','79 63 18 05'][i]}</p></div>`}).join('')}</div>`;
+
+V.emploi=()=>{seed=ui.ecls.charCodeAt(0)*977+ui.ecls.length*31+7;const days=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];const slots=['08:00 – 09:00','09:00 – 10:00','10:30 – 11:30','11:30 – 12:30','15:00 – 16:00','16:00 – 17:00'];const w=[0,0,0,1,1,1,2,2,3,3,4,5,6];
+const G=slots.map((_,si)=>days.map((_,d)=>{if(d===2&&si>3)return `<div class="cell" style="background:var(--soft);color:var(--mute)">Libre</div>`;const s=SUBJ[pick(w)];return `<div class="cell" style="background:color-mix(in srgb,${s.col} 14%,transparent);color:color-mix(in srgb,${s.col} 80%,var(--ink))">${s.n}<small>Salle ${ui.ecls}</small></div>`}));
+const pause=si=>si===2?['10:00','Récréation']:si===4?['12:30','Pause déjeuner']:null;
+return `<div class="head"><div><h1>Emploi du temps</h1><p class="sub">Semaine type de la classe de ${ui.ecls}</p></div><div class="filters">${CLASSES.map(c=>`<button class="chip ${ui.ecls===c.id?'on':''}" data-ecls="${c.id}">${c.id}</button>`).join('')}</div></div>
+<div class="card"><div class="ttm"><div class="filters">${days.map((d,i)=>`<button class="chip ${ui.day===i?'on':''}" data-day="${i}">${d}</button>`).join('')}</div>
+${slots.map((sl,si)=>{const p=pause(si);return `${p?`<div class="tline"><span class="slot">${p[0]}</span><div class="pause" style="grid-column:auto">${p[1]}</div></div>`:''}<div class="tline"><span class="slot">${sl.replace(' – ','<br>')}</span>${G[si][ui.day]}</div>`}).join('')}</div>
+<div class="scroll"><div class="tt"><div></div>${days.map(d=>`<div class="h">${d}</div>`).join('')}
+${slots.map((sl,si)=>{const p=pause(si);return `${p?`<div class="slot">${p[0]}</div><div class="pause">${p[1]}</div>`:''}<div class="slot">${sl}</div>${G[si].join('')}`}).join('')}
+</div></div><div class="tags" style="margin-top:16px">${SUBJ.map(s=>`<span class="pill" style="background:color-mix(in srgb,${s.col} 14%,transparent);color:color-mix(in srgb,${s.col} 80%,var(--ink))">${s.n}</span>`).join('')}</div></div>`};
+
+V.notes=()=>{const l=ST.filter(s=>s.cls===ui.ncls).map(s=>({s,m:avg(s)})).sort((a,b)=>b.m-a.m);const ca=l.reduce((t,x)=>t+x.m,0)/l.length;
+return `<div class="head"><div><h1>Notes & bulletins</h1><p class="sub">1er trimestre · classe de ${ui.ncls} · moyenne de classe <b>${f1(ca)}</b></p></div><div class="filters">${CLASSES.map(c=>`<button class="chip ${ui.ncls===c.id?'on':''}" data-ncls="${c.id}">${c.id}</button>`).join('')}</div></div>
+<div class="grid kpis">${kpi('notes','#ffd9cf','Meilleure moyenne',f1(l[0].m),'/ 20',esc(l[0].s.first+' '+l[0].s.last))}${kpi('eleves','#cfe9dc','Taux de réussite',Math.round(l.filter(x=>x.m>=10).length/l.length*100),'%',`${l.filter(x=>x.m>=10).length} élèves sur ${l.length} ont la moyenne`)}${kpi('alert','#fde7b0','En difficulté',l.filter(x=>x.m<8).length,'élèves','Moyenne inférieure à 8 / 20')}</div>
+<div class="card"><div class="card-h"><h2>Classement de la classe</h2><small>Cliquez sur un élève pour voir son bulletin</small></div><div class="scroll"><table class="stack"><thead><tr><th>Rang</th><th>Élève</th>${SUBJ.map(s=>`<th class="subj" title="${s.n}">${s.n.slice(0,4)}.</th>`).join('')}<th>Moyenne</th></tr></thead><tbody>
+${l.map((x,i)=>`<tr data-bul="${x.s.id}"><td data-l="Rang" class="num"><b>${i+1}${i?'e':'er'}</b></td><td data-l="Élève"><div class="who">${avatar(x.s,30)}<b>${esc(x.s.first+' '+x.s.last)}</b></div></td>${x.s.g.map((v,j)=>`<td data-l="${SUBJ[j].n}" class="num subj" style="${v<10?'color:var(--coral)':''}">${String(v).replace('.',',')}</td>`).join('')}<td data-l="Moyenne" class="num"><span class="pill ${x.m>=12?'ok':x.m>=10?'neu':x.m>=8?'warn':'bad'}">${f1(x.m)}</span></td></tr>`).join('')}
+</tbody></table></div></div>`};
+
+V.presences=()=>{const l=ST.filter(s=>s.cls===ui.pcls);const c=t=>l.filter(s=>s.today===t).length;
+return `<div class="head"><div><h1>Appel du jour</h1><p class="sub">Classe de ${ui.pcls} · ${today}</p></div><div class="filters">${CLASSES.map(c=>`<button class="chip ${ui.pcls===c.id?'on':''}" data-pcls="${c.id}">${c.id}</button>`).join('')}</div></div>
+<div class="sticky"><div class="card" style="padding:14px 18px"><div class="counts" style="justify-content:space-between"><div class="counts"><span class="pill ok">${c('p')} présents</span><span class="pill bad">${c('a')} absents</span><span class="pill warn">${c('r')} en retard</span></div><div class="btns"><button class="btn" data-act="allp">Tous présents</button><button class="btn pri" data-act="valid">Valider l’appel</button></div></div></div></div>
+<div class="card"><div class="roll">${l.map(s=>`<div class="rl">${'<div class="who">'+avatar(s)+`<div><b>${esc(s.first+' '+s.last)}</b><small>${s.mat} · assiduité ${s.pres} %</small></div></div>`}<div class="seg" data-roll="${s.id}"><button class="p ${s.today==='p'?'on':''}" data-v="p">Présent</button><button class="a ${s.today==='a'?'on':''}" data-v="a">Absent</button><button class="r ${s.today==='r'?'on':''}" data-v="r">Retard</button></div></div>`).join('')}</div></div>`};
+
+V.finances=()=>{const due=ST.reduce((t,s)=>t+s.fee,0),paid=ST.reduce((t,s)=>t+s.paid,0);
+return `<div class="head"><div><h1>Finances</h1><p class="sub">Frais de scolarité ${esc(S.year)}</p></div><button class="btn yel" data-act="pay">${ic('finances')}Encaisser un paiement</button></div>
+<div class="grid kpis">${kpi('finances','#fde7b0','Montant attendu',mny(due),S.cur,`${ST.length} élèves inscrits`)}${kpi('presences','#cfe9dc','Encaissé',mny(paid),S.cur,`<div class="bar"><i style="width:${paid/due*100}%"></i></div>${Math.round(paid/due*100)} % recouvré`)}${kpi('alert','#ffd9cf','Reste à recouvrer',mny(due-paid),S.cur,`${ST.filter(s=>s.paid===0).length} impayés · ${ST.filter(s=>s.paid>0&&s.paid<s.fee).length} partiels`)}</div>
+<div class="grid two"><div class="card"><div class="card-h"><h2>Recouvrement par classe</h2><small>Frais annuels par élève</small></div><div class="rows">${CLASSES.map(c=>{const l=ST.filter(s=>s.cls===c.id),d=l.reduce((t,s)=>t+s.fee,0),p=l.reduce((t,s)=>t+s.paid,0);return `<div class="row" style="grid-template-columns:56px 1fr 120px"><div><b>${c.id}</b><br><small class="note num">${mny(c.fee)}</small></div><div class="bar" style="height:12px"><i style="width:${p/d*100}%"></i></div><span class="num" style="text-align:right"><b>${Math.round(p/d*100)} %</b><br><small class="note">${mny(p)} / ${mny(d)}</small></span></div>`}).join('')}</div></div>
+<div class="card"><div class="card-h"><h2>Paiements récents</h2></div><div class="list">${PAY.slice(0,7).map(payItem).join('')}</div></div></div>
+<div class="card"><div class="card-h"><h2>Familles à relancer</h2><button class="btn" data-act="remind">${ic('send')}Envoyer un rappel aux ${ST.filter(s=>s.paid===0).length} familles</button></div><div class="scroll"><table class="stack"><thead><tr><th>Élève</th><th>Classe</th><th>Parent</th><th>Dû</th></tr></thead><tbody>${ST.filter(s=>s.paid===0).slice(0,8).map(s=>`<tr data-st="${s.id}"><td><div class="who">${avatar(s,30)}<b>${esc(s.first+' '+s.last)}</b></div></td><td data-l="Classe">${s.cls}</td><td data-l="Parent">${esc(s.parent)} · <span class="num">${s.tel}</span></td><td data-l="Dû" class="num"><b>${money(s.fee)}</b></td></tr>`).join('')}</tbody></table></div></div>`};
+
+const TPL={'Réunion':'Chers parents, une réunion se tiendra le jeudi 3 décembre à 17h à l’école. Votre présence est vivement souhaitée.','Rappel des frais':'Chers parents, nous vous rappelons que le solde des frais de scolarité est attendu avant le 15 décembre. Merci.','Absence':'Bonjour, votre enfant a été noté absent ce matin. Merci de nous contacter pour justifier cette absence.','Fermeture':'Information : l’école sera fermée le vendredi 18 décembre après-midi. Reprise des cours le lundi 4 janvier.'};
+V.messages=()=>`<div class="head"><div><h1>Communication</h1><p class="sub">Informez les parents et l’équipe en quelques secondes</p></div></div>
+<div class="grid two"><form class="card" id="msgf"><div class="card-h"><h2>Nouveau message</h2></div><div class="form">
+<label>Destinataires<select id="mto"><option>Tous les parents</option>${CLASSES.map(c=>`<option>Parents du ${c.id}</option>`).join('')}<option>Équipe enseignante</option></select></label>
+<label>Canal<select id="mch"><option>SMS</option><option>Application</option><option>E-mail</option></select></label>
+<div class="full"><div class="tags">${Object.keys(TPL).map(t=>`<button type="button" class="chip" data-tpl="${t}">${t}</button>`).join('')}</div></div>
+<label class="full">Message<textarea id="mtxt" required placeholder="Écrivez votre message…"></textarea></label>
+<div class="full" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span class="note">Démo : aucun message n’est réellement envoyé.</span><button class="btn pri">${ic('send')}Envoyer</button></div></div></form>
+<div class="card"><div class="card-h"><h2>Historique</h2><small>${MSG.length} messages</small></div><div class="list">${MSG.map(m=>`<div class="item" style="align-items:flex-start"><div class="av" style="background:#cfe9dc;color:#1d3a2f">${ic('messages')}</div><div class="t"><p>${esc(m.to)} <span class="pill neu">${esc(m.ch)}</span></p><span style="display:block;color:var(--ink);margin:4px 0">${esc(m.txt)}</span><span>${esc(m.when)}</span></div></div>`).join('')}</div></div></div>`;
+
+const COLS=['#0e4d3a','#1d3f8f','#7a2448','#8a4b12','#23323f'];
+V.parametres=()=>`<div class="head"><div><h1>Paramètres</h1><p class="sub">Personnalisez Écolia aux couleurs de votre établissement</p></div></div>
+<div class="grid two"><form class="card" id="setf"><div class="card-h"><h2>Identité de l’école</h2></div><div class="form">
+<label class="full">Nom de l’établissement<input type="text" id="fname" value="${esc(S.name)}"></label>
+<label class="full">Devise / slogan<input type="text" id="fslog" value="${esc(S.slogan)}"></label>
+<label>Année scolaire<input type="text" id="fyear" value="${esc(S.year)}"></label>
+<label>Monnaie<select id="fcur">${['FCFA','€','GNF','MAD','$'].map(c=>`<option ${S.cur===c?'selected':''}>${c}</option>`).join('')}</select></label>
+<div class="full"><label style="margin-bottom:8px">Couleur principale</label><div class="swatches">${COLS.map(c=>`<button type="button" class="sw ${S.accent===c?'on':''}" style="background:${c}" data-col="${c}" aria-label="Couleur ${c}"></button>`).join('')}</div></div>
+<div class="full btns" style="justify-content:space-between"><button type="button" class="btn" data-act="reset">Réinitialiser la démo</button><button class="btn pri">Enregistrer</button></div></div></form>
+<div class="card"><div class="card-h"><h2>Aperçu</h2></div><div class="bulletin"><div class="bh"><div class="logo">${esc(initials(S.name))}</div><div><h3>${esc(S.name)}</h3><p>${esc(S.slogan)}</p></div></div><div class="binfo"><div><span>Année</span>${esc(S.year)}</div><div><span>Élèves</span>${ST.length}</div><div><span>Classes</span>${CLASSES.length}</div></div></div>
+<p class="note" style="margin-top:14px">Le nom et la couleur s’appliquent partout : menu, bulletins, reçus et messages.</p>
+<h2 style="margin-top:18px">Modules inclus</h2><div class="mods" style="margin-top:10px">${NAV.slice(1,8).map(n=>`<div>${ic(n[0])}${n[1]}</div>`).join('')}</div></div></div>`;
+
+/* ---------- Graphique encaissements ---------- */
+let ro;
+function drawFin(){const s=$('#finfig');if(!s)return;const W=s.clientWidth,H=s.clientHeight;const due=ST.reduce((t,x)=>t+x.fee,0),paid=ST.reduce((t,x)=>t+x.paid,0);
+const M=['Sep','Oct','Nov','Déc','Jan','Fév','Mar','Avr','Mai','Juin'];const act=[paid*.42,paid*.73,paid];const proj=[paid];for(let i=1;i<=7;i++)proj.push(paid+(due*.96-paid)*(1-(1-i/7)**1.6));
+const m={l:48,r:18,t:16,b:30},x=i=>m.l+i*(W-m.l-m.r)/9,y=v=>m.t+(1-v/due)*(H-m.t-m.b);
+let g='';[0,.25,.5,.75,1].forEach(f=>{g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(due*f)}" y2="${y(due*f)}" stroke="var(--line)"/><text x="${m.l-8}" y="${y(due*f)+4}" text-anchor="end">${f?mny(due*f):'0'}</text>`});
+M.forEach((t,i)=>{if(W<520&&i%2)return;g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" style="${i===2?'font-weight:700;fill:var(--ink)':''}">${t}</text>`});
+const area=`M${x(0)},${y(0)} `+act.map((v,i)=>`L${x(i)},${y(v)}`).join(' ')+` L${x(2)},${y(0)}Z`;
+const line=act.map((v,i)=>`${i?'L':'M'}${x(i)},${y(v)}`).join(' ');const pl=proj.map((v,i)=>`${i?'L':'M'}${x(i+2)},${y(v)}`).join(' ');
+s.innerHTML=`<svg><defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity=".35"/><stop offset="1" stop-color="var(--brand)" stop-opacity=".03"/></linearGradient></defs>${g}
+<path d="${area}" fill="url(#gf)"/><path d="${pl}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 6"/><path d="${line}" fill="none" stroke="var(--brand)" stroke-width="3"/>
+<circle cx="${x(2)}" cy="${y(paid)}" r="6" fill="var(--brand)" stroke="var(--card)" stroke-width="3"/>
+<text x="${x(2)+12}" y="${y(paid)-12}" style="font-weight:800;font-size:15px;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px">${mny(paid)} ${S.cur} encaissés</text>
+<text x="${x(9)}" y="${y(proj[7])-10}" text-anchor="end" style="fill:light-dark(#8a6400,#f2b705);font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:4px">Projection juin</text></svg>`}
+
+/* ---------- Rendu & navigation ---------- */
+let view='accueil';
+function render(){ro&&ro.disconnect();$('#nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}" class="${view===n[0]?'on':''}">${ic(n[0])}${n[1]}</a>`).join('');
+$('#tabbar').innerHTML=TABS.map(t=>`<a href="#${t[0]}" class="${view===t[0]?'on':''}"><span>${ic(t[0])}</span>${t[1]}</a>`).join('')+`<button data-act="menu" class="${TABS.some(t=>t[0]===view)?'':'on'}"><span><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>Plus</button>`;
+$('#main').innerHTML=`<div class="top"><label class="search">${ic('search')}<input id="q" type="text" placeholder="Rechercher un élève, un matricule, un parent…" value="${esc(ui.q)}" autocomplete="off"></label><span class="pill demo">Version démo</span><button class="iconbtn" data-go="messages" aria-label="Notifications">${ic('bell')}<span class="dot"></span></button><div class="me"><div class="av" style="background:var(--accent);color:var(--accent-ink)">DIR</div><span><b>Direction</b><br><small class="note">Administratrice</small></span></div></div>`+V[view]();
+if(view==='accueil'){ro=new ResizeObserver(drawFin);ro.observe($('#finfig'))}
+const on=$('#nav a.on');on&&on.scrollIntoView({block:'nearest',inline:'center'})}
+function route(){const h=location.hash.slice(1);view=V[h]?h:'accueil';render();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+function stCard(id){const s=ST.find(x=>x.id==id),st=status(s),m=avg(s);openM(`<div class="sheet-h"><div class="who">${avatar(s,56)}<div><h2 style="font-size:22px">${esc(s.first+' '+s.last)}</h2><small>${s.mat} · Classe de ${s.cls} · né${s.sex==='F'?'e':''} le ${s.born}</small></div></div><button class="x" data-act="close" aria-label="Fermer">${ic('close')}</button></div>
+<div class="grid kpis" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div class="card kpi" style="padding:14px"><div class="lab">Moyenne</div><div class="val">${f1(m)}<small> / 20</small></div></div><div class="card kpi" style="padding:14px"><div class="lab">Assiduité</div><div class="val">${s.pres}<small> %</small></div></div><div class="card kpi" style="padding:14px"><div class="lab">Frais</div><div class="val" style="font-size:20px">${money(s.paid)}</div><div class="meta"><span class="pill ${st[1]}">${st[0]}</span> sur ${money(s.fee)}</div></div></div>
+<h2 style="margin:20px 0 12px">Notes du trimestre</h2><div class="rows">${SUBJ.map((x,i)=>`<div class="row" style="grid-template-columns:120px 1fr 44px"><span>${x.n}</span><div class="bar"><i style="width:${s.g[i]/20*100}%;background:${s.g[i]<10?'var(--coral)':x.col}"></i></div><b class="num" style="text-align:right">${String(s.g[i]).replace('.',',')}</b></div>`).join('')}</div>
+<h2 style="margin:20px 0 8px">Contact du parent</h2><p style="margin:0">${esc(s.parent)} · <span class="num">${esc(s.tel)}</span></p>
+<div class="btns" style="margin-top:20px"><button class="btn pri" data-bul="${s.id}">Voir le bulletin</button>${s.paid<s.fee?`<button class="btn yel" data-act="pay" data-sid="${s.id}">Encaisser</button>`:''}</div>`)}
+
+function bulletin(id){const s=ST.find(x=>x.id==id),l=ST.filter(x=>x.cls===s.cls).map(avg).sort((a,b)=>b-a),m=avg(s),r=l.indexOf(m)+1;
+openM(`<div class="sheet-h"><h2>Bulletin de notes</h2><button class="x" data-act="close" aria-label="Fermer">${ic('close')}</button></div><div class="bulletin"><div class="bh"><div class="logo">${esc(initials(S.name))}</div><div style="flex:1"><h3>${esc(S.name)}</h3><p>${esc(S.slogan)}</p></div><div style="text-align:right"><b>1er trimestre</b><p>Année ${esc(S.year)}</p></div></div>
+<div class="binfo"><div><span>Élève</span><b>${esc(s.first+' '+s.last)}</b></div><div><span>Matricule</span>${s.mat}</div><div><span>Classe</span>${s.cls} · ${l.length} élèves</div><div><span>Né${s.sex==='F'?'e':''} le</span>${s.born}</div></div>
+<div class="scroll"><table><thead><tr><th>Matière</th><th>Coef.</th><th>Note / 20</th><th>Points</th><th>Appréciation</th></tr></thead><tbody>${SUBJ.map((x,i)=>`<tr style="cursor:default"><td>${x.n}</td><td class="num">${x.c}</td><td class="num" style="font-weight:700;${s.g[i]<10?'color:var(--coral)':''}">${String(s.g[i]).replace('.',',')}</td><td class="num">${String(s.g[i]*x.c).replace('.',',')}</td><td class="note">${appr(s.g[i])}</td></tr>`).join('')}</tbody></table></div>
+<div class="bfoot"><div><span class="note">Moyenne générale</span><div class="big">${f1(m)} <small class="note">/ 20</small></div></div><div><span class="note">Rang</span><div class="big">${r}${r>1?'e':'er'} <small class="note">/ ${l.length}</small></div></div><div><span class="note">Appréciation du conseil</span><p style="margin:2px 0 0;font-weight:700">${appr(m)}</p></div><div style="text-align:right"><span class="note">La Direction</span><p style="margin:2px 0 0;font-style:italic;font-weight:600">Signature et cachet</p></div></div></div>`,true)}
+
+function payForm(sid){const s=sid?ST.find(x=>x.id==sid):null;openM(`<div class="sheet-h"><div><h2 style="font-size:22px">Encaisser un paiement</h2><small class="note">Un reçu numéroté est généré automatiquement</small></div><button class="x" data-act="close" aria-label="Fermer">${ic('close')}</button></div>
+<form id="payf" class="form"><label class="full">Élève<select id="psid">${ST.filter(x=>x.paid<x.fee).map(x=>`<option value="${x.id}" ${s&&s.id===x.id?'selected':''}>${esc(x.last+' '+x.first)} · ${x.cls} · reste ${money(x.fee-x.paid)}</option>`).join('')}</select></label>
+<label>Montant (${esc(S.cur)})<input type="number" id="pamt" min="1000" step="500" value="25000" required></label><label>Mode de paiement<select id="pmode">${MODES.map(m=>`<option>${m}</option>`).join('')}</select></label>
+<div class="full btns" style="justify-content:flex-end"><button type="button" class="btn" data-act="close">Annuler</button><button class="btn yel">Enregistrer le paiement</button></div></form>`)}
+
+function addForm(){openM(`<div class="sheet-h"><div><h2 style="font-size:22px">Inscrire un élève</h2><small class="note">Le matricule est attribué automatiquement</small></div><button class="x" data-act="close" aria-label="Fermer">${ic('close')}</button></div>
+<form id="addf" class="form"><label>Prénom<input type="text" id="af" required></label><label>Nom<input type="text" id="al" required></label>
+<label>Sexe<select id="as"><option value="F">Fille</option><option value="M">Garçon</option></select></label><label>Classe<select id="ac">${CLASSES.map(c=>`<option>${c.id}</option>`).join('')}</select></label>
+<label>Date de naissance<input type="date" id="ab"></label><label>Téléphone du parent<input type="tel" id="at" placeholder="76 00 00 00"></label>
+<label class="full">Nom du parent ou tuteur<input type="text" id="ap" placeholder="M. ou Mme …"></label>
+<div class="full btns" style="justify-content:flex-end"><button type="button" class="btn" data-act="close">Annuler</button><button class="btn pri">Inscrire</button></div></form>`)}
+
+function welcome(){$('#modal').classList.add('welcome');openM(`<div class="wtop"><svg class="board" viewBox="0 0 170 130"><rect x="20" y="20" width="130" height="86" rx="6" fill="#0a3a2c" stroke="#f2b705" stroke-width="5"/><path d="M38 80l18-22 16 12 22-30 22 18" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><rect x="104" y="108" width="42" height="7" rx="3.5" fill="#f2b705" transform="rotate(-8 125 111)"/></svg>
+<h2>Bienvenue dans Écolia</h2><p>Le logiciel qui réunit toute la gestion de l’école : élèves, notes, présences, finances et parents.</p></div>
+<form class="wbody" id="welf"><label>Quel est le nom de votre école ?<input type="text" id="wname" placeholder="Ex. : Groupe scolaire Les Étoiles" autocomplete="off"></label>
+<div class="mods">${NAV.slice(1,8).map(n=>`<div>${ic(n[0])}${n[1]}</div>`).join('')}</div>
+<div class="btns" style="justify-content:space-between;align-items:center"><span class="note">Démo avec données fictives</span><button class="btn pri">Découvrir la démo</button></div></form>`);setTimeout(()=>{const i=$('#wname');i&&i.focus()},50)}
+
+/* ---------- Interactions ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-act],[data-st],[data-bul],[data-cls],[data-ecls],[data-ncls],[data-pcls],[data-v],[data-tpl],[data-col],[data-day]');if(!t){if(e.target.id==='modal'&&!$('#modal').classList.contains('welcome'))closeM();if(e.target.closest('.menu-grid a'))closeM();return}
+const d=t.dataset;
+if(d.go){location.hash=d.go;return}
+if(d.day){ui.day=+d.day;render();return}
+if(d.bul){bulletin(d.bul);return}
+if(d.st){stCard(d.st);return}
+if(d.cls){ui.cls=d.cls;ui.more=false;render();return}
+if(d.ecls){ui.ecls=d.ecls;render();return}
+if(d.ncls){ui.ncls=d.ncls;render();return}
+if(d.pcls){ui.pcls=d.pcls;render();return}
+if(d.v){const s=ST.find(x=>x.id==t.parentNode.dataset.roll);s.today=d.v;const y=scrollY;render();scrollTo(0,y);return}
+if(d.tpl){$('#mtxt').value=TPL[d.tpl];return}
+if(d.col){S.accent=d.col;brand();render();return}
+const a=d.act;
+if(a==='close')closeM();
+if(a==='menu')openM(`<div class="sheet-h"><h2 style="font-size:20px">Tous les modules</h2><button class="x" data-act="close" aria-label="Fermer">${ic('close')}</button></div><div class="menu-grid">${NAV.map(n=>`<a href="#${n[0]}">${ic(n[0])}${n[1]}</a>`).join('')}</div><p class="note" style="margin-top:16px">Sur ordinateur, tous les modules sont visibles dans le menu latéral.</p>`);
+if(a==='addst')addForm();
+if(a==='pay')payForm(d.sid);
+if(a==='more'){ui.more=true;render()}
+if(a==='demo')toast('Fonction disponible dans la version complète');
+if(a==='allp'){ST.filter(s=>s.cls===ui.pcls).forEach(s=>s.today='p');render()}
+if(a==='valid'){const n=ST.filter(s=>s.cls===ui.pcls&&s.today==='a').length;toast(`Appel du ${ui.pcls} enregistré${n?` · ${n} famille${n>1?'s':''} à prévenir`:' · aucun absent'}`)}
+if(a==='remind'){const m={to:'Familles avec impayés',ch:'SMS',txt:TPL['Rappel des frais'],when:'À l’instant'};S.msgs.unshift(m);MSG.unshift(m);save();toast('Rappel ajouté à l’historique (démo)')}
+if(a==='reset'){try{localStorage.removeItem('ecolia')}catch(e){}location.hash='';location.reload()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;ui.more=false;if(view!=='eleves'){location.hash='eleves'}else{const p=e.target.selectionStart;render();const i=$('#q');i.focus();i.setSelectionRange(p,p)}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden&&!$('#modal').classList.contains('welcome'))closeM()});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id;
+if(f==='welf'){const v=$('#wname').value.trim();if(v)S.name=v;S.seen=true;save();brand();closeM();render();toast(`Bienvenue, ${S.name} !`)}
+if(f==='addf'){k=Math.max(...ST.map(s=>s.id))+1;const c=CLASSES.find(x=>x.id===$('#ac').value);const bd=$('#ab').value;const s={id:k,mat:`EL-26-${String(k).padStart(4,'0')}`,first:$('#af').value.trim(),last:$('#al').value.trim(),sex:$('#as').value,cls:c.id,born:bd?bd.split('-').reverse().join('/'):'—',parent:$('#ap').value.trim()||'—',tel:$('#at').value.trim()||'—',g:SUBJ.map(()=>10),pres:100,paid:0,fee:c.fee,col:AVC[k%6],today:'p'};ST.push(s);S.added.push(s);save();closeM();ui.cls=c.id;ui.q='';location.hash==='#eleves'?render():location.hash='eleves';toast(`${s.first} ${s.last} inscrit${s.sex==='F'?'e':''} en ${c.id} · ${s.mat}`)}
+if(f==='payf'){const s=ST.find(x=>x.id==$('#psid').value);if(!s)return;const amt=Math.min(Math.max(0,+$('#pamt').value||0),s.fee-s.paid);if(!amt)return;const p={n:Math.max(...PAY.map(x=>x.n),0)+1,sid:s.id,amt,mode:$('#pmode').value,date:'Aujourd’hui'};s.paid+=amt;PAY.unshift(p);S.pays.push(p);save();render();
+openM(`<div class="sheet-h"><h2>Reçu de paiement</h2><button class="x" data-act="close" aria-label="Fermer">${ic('close')}</button></div><div class="bulletin"><div class="bh"><div class="logo">${esc(initials(S.name))}</div><div style="flex:1"><h3>${esc(S.name)}</h3><p>Reçu n° R-2026-${String(p.n).padStart(4,'0')}</p></div></div><div class="binfo"><div><span>Élève</span><b>${esc(s.first+' '+s.last)}</b></div><div><span>Classe</span>${s.cls}</div><div><span>Mode</span>${esc(p.mode)}</div><div><span>Date</span>${today}</div></div><div class="bfoot"><div><span class="note">Montant versé</span><div class="big">${money(amt)}</div></div><div><span class="note">Reste à payer</span><div class="big" style="color:${s.fee-s.paid?'var(--coral)':'var(--ok)'}">${money(s.fee-s.paid)}</div></div></div></div><div class="btns" style="justify-content:flex-end;margin-top:16px"><button class="btn pri" data-act="close">Terminé</button></div>`)}
+if(f==='msgf'){const txt=$('#mtxt').value.trim();if(!txt)return;const m={to:$('#mto').value,ch:$('#mch').value,txt,when:'À l’instant'};S.msgs.unshift(m);MSG.unshift(m);save();render();toast(`Message ajouté à l’historique · ${m.to} (démo)`)}
+if(f==='setf'){S.name=$('#fname').value.trim()||'Votre École';S.slogan=$('#fslog').value.trim();S.year=$('#fyear').value.trim()||'2026-2027';S.cur=$('#fcur').value;save();brand();render();toast('Paramètres enregistrés')}
+});
+
+brand();route();if(!S.seen)welcome();
+}
+</script>
+</body>
+</html>
